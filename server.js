@@ -17,6 +17,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 // EJS configuration
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src', 'views'));
+// Middleware to parse form data
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 // Routes
 app.get('/', (req, res) => {

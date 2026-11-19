@@ -1,7 +1,9 @@
 import {
     getAllProjects,
-    getProjectDetails
+    getProjectDetails,
+    updateProject
 } from '../models/projects.js';
+import { getAllOrganizations } from '../models/organizations.js';
 import {
     getCategoriesByProjectId
 } from '../models/categories.js';
@@ -50,7 +52,64 @@ const showProjectDetailsPage = async (req, res) => {
         res.status(500).send('Something went wrong.');
     }
 };
+
+ // Display the edit service project form
+const showEditProjectForm = async (req, res) => {
+    try {
+        const projectId = req.params.id;
+
+        const project = await getProjectDetails(projectId);
+
+        if (!project) {
+            return res.status(404).send('Project not found.');
+        }
+
+        const organizations = await getAllOrganizations();
+
+        res.render('edit-project', {
+            title: 'Edit Service Project',
+            project,
+            organizations
+        });
+
+    } catch (error) {
+        console.error('Error displaying edit form:', error);
+        res.status(500).send('Something went wrong.');
+    }
+};
+
+// Process the edit service project form
+const processEditProjectForm = async (req, res) => {
+    try {
+        const projectId = req.params.id;
+        const {
+            title,
+            description,
+            date,
+            location,
+            organizationId
+        } = req.body;
+
+        await updateProject(
+            title,
+            description,
+            date,
+            location,
+            organizationId,
+            projectId
+        );
+
+        res.redirect(`/project/${projectId}`);
+
+    } catch (error) {
+        console.error('Error updating project:', error);
+        res.status(500).send('Something went wrong.');
+    }
+};
+
 export {
     showProjectsPage,
-    showProjectDetailsPage
+    showProjectDetailsPage,
+    showEditProjectForm,
+    processEditProjectForm
 };
