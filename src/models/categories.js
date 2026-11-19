@@ -60,9 +60,78 @@ const getProjectsByCategoryId = async (id) => {
     return result.rows;
 };
 
+ // Create a new category
+const createCategory = async (name) => {
+    const query = `
+        INSERT INTO category (name)
+        VALUES ($1)
+        RETURNING category_id;
+    `;
+
+    const result = await db.query(query, [name]);
+
+    return result.rows[0].category_id;
+};
+
+// Update an existing category
+const updateCategory = async (category_id, name) => {
+    const query = `
+        UPDATE category
+        SET name = $1
+        WHERE category_id = $2
+        RETURNING category_id;
+    `;
+
+    const result = await db.query(query, [name, category_id]);
+
+    if (result.rowCount === 0) {
+        throw new Error('Category not found');
+    }
+
+    return result.rows[0].category_id;
+};
+
+// Update categories assigned to a project
+
+const updateProjectCategories = async (project_id, category_ids) => {
+    const client = await db.connect();
+
+    try {
+        await client.query('BEGIN');
+
+        // Remove previous category assignments
+        await client.query(
+            `DELETE FROM project_category WHERE project_id = $1`,
+            [project_id]
+        );
+
+        // Insert the newly selected categories
+        if (category_ids.length > 0) {
+            await client.query(
+                `INSERT INTO project_category (project_id, category_id)
+                 SELECT $1, category_id
+                 FROM unnest($2::integer[]) AS category_id`,
+                [project_id, category_ids]
+            );
+        }
+
+        await client.query('COMMIT');
+
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+
+    } finally {
+        client.release();
+    }
+};
+
 export {
     getAllCategories,
     getCategoryById,
     getCategoriesByProjectId,
-    getProjectsByCategoryId
+    getProjectsByCategoryId,
+    createCategory,
+    updateCategory,
+    updateProjectCategories
 };

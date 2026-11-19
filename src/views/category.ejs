@@ -1,7 +1,13 @@
+
 <%- include('header') %>
 
-<main>
+<section class="page-content">
+
     <h1><%= category.name %></h1>
+
+    <a href="/edit-category/<%= category.category_id %>">
+        <button type="button">Edit Category</button>
+    </a>
 
     <h2>Service Projects</h2>
 
@@ -22,6 +28,9 @@
         <p>No projects found for this category.</p>
 
     <% } %>
-</main>
+
+    <a href="/categories">Back to Categories</a>
+
+</section>
 
 <%- include('footer') %>

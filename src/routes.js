@@ -3,31 +3,79 @@ import express from 'express';
 import {
     showProjectsPage,
     showProjectDetailsPage,
+    showNewProjectForm,
+    processNewProjectForm,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    showAssignCategoriesForm,
+    processAssignCategoriesForm
 } from './controllers/projects.js';
+
+import { projectValidation } from './middleware/projectValidation.js';
 import {
     showCategoriesPage,
-    showCategoryDetailsPage
+    showCategoryDetailsPage,
+    showNewCategoryForm,
+    processNewCategoryForm,
+    showEditCategoryForm,
+    processEditCategoryForm
 } from './controllers/categories.js';
+
+import { categoryValidation } from './middleware/categoryValidation.js';
 const router = express.Router();
 import {
     showOrganizationsPage,
-    showOrganizationDetailsPage
+    showOrganizationDetailsPage,
+    showNewOrganizationForm,
+    processNewOrganizationForm,
+    showEditOrganizationForm,
+    processEditOrganizationForm
 } from './controllers/organizations.js';
 
-// Organizations routes
-router.get('/organizations', showOrganizationsPage);
-router.get('/organization/:id', showOrganizationDetailsPage);
+import { organizationValidation } from './middleware/organizationValidation.js';
+
+
 // Projects routes
 router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);
+
+// Create Project routes
+router.get('/new-project', showNewProjectForm);
+router.post('/new-project', projectValidation, processNewProjectForm);
+
 // Edit Project routes
 router.get('/edit-project/:id', showEditProjectForm);
-router.post('/edit-project/:id', processEditProjectForm);
+router.post('/edit-project/:id', projectValidation, processEditProjectForm);
 // Categories routes
 router.get('/categories', showCategoriesPage);
 router.get('/category/:id', showCategoryDetailsPage);
+// Create Category routes
+router.get('/new-category', showNewCategoryForm);
+router.post('/new-category', categoryValidation, processNewCategoryForm);
 
+// Edit Category routes
+router.get('/edit-category/:id', showEditCategoryForm);
+router.post('/edit-category/:id', categoryValidation, processEditCategoryForm);
+// Organizations routes
+router.get('/organizations', showOrganizationsPage);
+router.get('/organization/:id', showOrganizationDetailsPage);
+
+// Create Organization routes
+router.get('/new-organization', showNewOrganizationForm);
+router.post('/new-organization', organizationValidation, processNewOrganizationForm);
+
+// Edit Organization routes
+router.get('/edit-organization/:id', showEditOrganizationForm);
+router.post('/edit-organization/:id', organizationValidation, processEditOrganizationForm);
+// Assign Categories routes
+router.get(
+    '/assign-categories/:id',
+    showAssignCategoriesForm
+);
+
+router.post(
+    '/assign-categories/:id',
+    processAssignCategoriesForm
+);
 
 export default router;

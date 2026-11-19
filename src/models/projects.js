@@ -118,11 +118,40 @@ const updateProject = async (
     return result.rows[0].project_id;
 };
 
+// Create a new service project
+const createProject = async (
+    title,
+    description,
+    date,
+    location,
+    organization_id
+) => {
+    const query = `
+        INSERT INTO project
+            (title, description, date, location, organization_id)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING project_id;
+    `;
+
+    const values = [
+        title,
+        description,
+        date,
+        location,
+        organization_id
+    ];
+
+    const result = await db.query(query, values);
+
+    return result.rows[0].project_id;
+};
+
 
 export {
     getAllProjects,
     getUpcomingProjects,
     getProjectDetails,
     getProjectsByOrganizationId,
-    updateProject
+    updateProject,
+    createProject
 };

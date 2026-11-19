@@ -1,0 +1,52 @@
+
+<%- include("header") %>
+
+<section class="page-content">
+
+    <h2>Manage Project Categories</h2>
+
+    <h3><%= project.title %></h3>
+
+    <p>Select the categories that apply to this project.</p>
+
+    <form
+        action="/assign-categories/<%= project.project_id %>"
+        method="POST"
+    >
+
+        <% if (categories.length > 0) { %>
+
+            <% categories.forEach(category => { %>
+
+                <div>
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="category_ids"
+                            value="<%= category.category_id %>"
+                            <%= selectedCategoryIds.includes(category.category_id) ? 'checked' : '' %>
+                        >
+
+                        <%= category.name %>
+                    </label>
+                </div>
+
+            <% }) %>
+
+        <% } else { %>
+
+            <p>No categories available.</p>
+
+        <% } %>
+
+        <button type="submit">Save Categories</button>
+
+    </form>
+
+    <a href="/project/<%= project.project_id %>">
+        Cancel
+    </a>
+
+</section>
+
+<%- include("footer") %>

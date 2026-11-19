@@ -1,31 +1,54 @@
+
 <%- include("header") %>
 
 <section class="page-content">
-  <h2>Organizations</h2>
-  <p>Explore organizations making a positive difference in their communities.</p>
 
-  <div class="organization-grid">
+    <h2>Organizations</h2>
 
-    <% organizations.forEach(organization => { %>
+    <p>Explore organizations making a positive difference in their communities.</p>
 
-      <article class="organization-card">
+    <p>
+        <a href="/new-organization">Create New Organization</a>
+    </p>
 
-        <img
-          src="/images/<%= organization.logo_filename %>"
-          alt="<%= organization.name %>"
-        >
+    <div class="organization-grid">
 
-        <div class="organization-info">
-          <h3><%= organization.name %></h3>
-          <p><%= organization.description %></p>
-          <p><strong>Email:</strong> <%= organization.contact_email %></p>
-        </div>
+        <% organizations.forEach(organization => { %>
 
-      </article>
+            <article class="organization-card">
 
-    <% }) %>
+                <img
+                    src="/images/<%= organization.logo_filename %>"
+                    alt="<%= organization.name %>"
+                >
 
-  </div>
+                <div class="organization-info">
+
+                    <h3>
+                        <a href="/organization/<%= organization.organization_id %>">
+                            <%= organization.name %>
+                        </a>
+                    </h3>
+
+                    <p><%= organization.description %></p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        <%= organization.contact_email %>
+                    </p>
+
+                    <a href="/organization/<%= organization.organization_id %>">
+                        View Organization
+                    </a>
+
+                </div>
+
+            </article>
+
+        <% }) %>
+
+    </div>
+
 </section>
 
 <%- include("footer") %>

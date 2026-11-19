@@ -1,20 +1,38 @@
+
 <%- include("header") %>
 
 <section class="page-content">
+
     <h2>Project Categories</h2>
 
     <p>Explore the different categories of our service projects.</p>
 
+    <a href="/new-category">
+        <button type="button">Create New Category</button>
+    </a>
+
     <div class="organization-grid">
 
         <% categories.forEach(category => { %>
+
             <div class="category-card">
+
                 <a href="/category/<%= category.category_id %>">
                     <%= category.name %>
                 </a>
+
+                <div>
+                    <a href="/edit-category/<%= category.category_id %>">
+                        Edit Category
+                    </a>
+                </div>
+
             </div>
-         <% }) %>
+
+        <% }) %>
+
     </div>
+
 </section>
 
 <%- include("footer") %>

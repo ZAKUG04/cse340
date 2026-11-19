@@ -4,7 +4,13 @@
 <section class="page-content">
 
     <h2>Edit Service Project</h2>
-
+        <% if (errors && errors.length > 0) { %>
+    <ul class="errors">
+        <% errors.forEach(error => { %>
+            <li><%= error %></li>
+        <% }) %>
+    </ul>
+<% } %>
     <form action="/edit-project/<%= project.project_id %>" method="POST">
 
         <div>

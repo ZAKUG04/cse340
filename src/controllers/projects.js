@@ -1,14 +1,20 @@
+
+import { validationResult } from 'express-validator';
+
 import {
     getAllProjects,
     getProjectDetails,
+    createProject,
     updateProject
 } from '../models/projects.js';
+
 import { getAllOrganizations } from '../models/organizations.js';
 import {
-    getCategoriesByProjectId
+    getCategoriesByProjectId,
+    getAllCategories,
+    updateProjectCategories
 } from '../models/categories.js';
 
-// Display upcoming service projects
 // Display all service projects
 const showProjectsPage = async (req, res) => {
     try {
@@ -18,7 +24,6 @@ const showProjectsPage = async (req, res) => {
             title: 'All Service Projects',
             projects
         });
-
     } catch (error) {
         console.error('Error getting projects:', error);
         res.status(500).send('Something went wrong.');
@@ -26,11 +31,9 @@ const showProjectsPage = async (req, res) => {
 };
 
 // Display details for a single service project
-// Display details for a single service project
 const showProjectDetailsPage = async (req, res) => {
     try {
         const projectId = req.params.id;
-
         const project = await getProjectDetails(projectId);
 
         if (!project) {
@@ -39,25 +42,70 @@ const showProjectDetailsPage = async (req, res) => {
 
         const categories = await getCategoriesByProjectId(projectId);
 
-        const title = project.title;
-
         res.render('project', {
-            title,
+            title: project.title,
             project,
             categories
         });
-
     } catch (error) {
         console.error('Error getting project details:', error);
         res.status(500).send('Something went wrong.');
     }
 };
 
- // Display the edit service project form
+// Display the form to create a project
+const showNewProjectForm = async (req, res) => {
+    try {
+        const organizations = await getAllOrganizations();
+
+        res.render('new-project', {
+            title: 'Create New Project',
+            organizations,
+            project: {},
+            errors: []
+        });
+    } catch (error) {
+        console.error('Error loading new project form:', error);
+        res.status(500).send('Something went wrong.');
+    }
+};
+
+// Process the new project form
+const processNewProjectForm = async (req, res) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        const organizations = await getAllOrganizations();
+
+        return res.status(400).render('new-project', {
+            title: 'Create New Project',
+            organizations,
+            project: req.body,
+            errors: errors.array().map(error => error.msg)
+        });
+    }
+
+    try {
+        const projectId = await createProject(
+            req.body.title.trim(),
+            req.body.description.trim(),
+            req.body.date,
+            req.body.location.trim(),
+            req.body.organizationId
+        );
+
+        req.flash('success', 'Project created successfully.');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error('Error creating project:', error);
+        res.status(500).send('Something went wrong.');
+    }
+};
+
+// Display the edit service project form
 const showEditProjectForm = async (req, res) => {
     try {
         const projectId = req.params.id;
-
         const project = await getProjectDetails(projectId);
 
         if (!project) {
@@ -69,9 +117,9 @@ const showEditProjectForm = async (req, res) => {
         res.render('edit-project', {
             title: 'Edit Service Project',
             project,
-            organizations
+            organizations,
+            errors: []
         });
-
     } catch (error) {
         console.error('Error displaying edit form:', error);
         res.status(500).send('Something went wrong.');
@@ -80,29 +128,108 @@ const showEditProjectForm = async (req, res) => {
 
 // Process the edit service project form
 const processEditProjectForm = async (req, res) => {
-    try {
-        const projectId = req.params.id;
-        const {
-            title,
-            description,
-            date,
-            location,
-            organizationId
-        } = req.body;
+    const projectId = req.params.id;
+    const errors = validationResult(req);
 
+    if (!errors.isEmpty()) {
+        const organizations = await getAllOrganizations();
+
+        return res.status(400).render('edit-project', {
+            title: 'Edit Service Project',
+            project: {
+                ...req.body,
+                project_id: projectId
+            },
+            organizations,
+            errors: errors.array().map(error => error.msg)
+        });
+    }
+
+    try {
         await updateProject(
-            title,
-            description,
-            date,
-            location,
-            organizationId,
+            req.body.title.trim(),
+            req.body.description.trim(),
+            req.body.date,
+            req.body.location.trim(),
+            req.body.organizationId,
             projectId
         );
 
+        req.flash('success', 'Project updated successfully.');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error('Error updating project:', error);
+        res.status(500).send('Something went wrong.');
+    }
+};
+
+// Display the form to assign categories to a project
+const showAssignCategoriesForm = async (req, res) => {
+    try {
+        const projectId = req.params.id;
+        const project = await getProjectDetails(projectId);
+
+        if (!project) {
+            return res.status(404).send('Project not found.');
+        }
+
+        const categories = await getAllCategories();
+        const assignedCategories = await getCategoriesByProjectId(projectId);
+
+        const selectedCategoryIds = assignedCategories.map(
+            category => category.category_id
+        );
+
+        res.render('assign-categories', {
+            title: 'Manage Project Categories',
+            project,
+            categories,
+            selectedCategoryIds
+        });
+
+    } catch (error) {
+        console.error('Error loading category assignment form:', error);
+        res.status(500).send('Something went wrong.');
+    }
+};
+
+// Process category assignments
+const processAssignCategoriesForm = async (req, res) => {
+    try {
+        const projectId = req.params.id;
+        const project = await getProjectDetails(projectId);
+
+        if (!project) {
+            return res.status(404).send('Project not found.');
+        }
+
+        let categoryIds = req.body.category_ids || [];
+
+        if (!Array.isArray(categoryIds)) {
+            categoryIds = [categoryIds];
+        }
+
+        const categories = await getAllCategories();
+        const validIds = categories.map(category => String(category.category_id));
+
+        const invalidIds = categoryIds.some(
+            id => !validIds.includes(String(id))
+        );
+
+        if (invalidIds) {
+            return res.status(400).send('Invalid category selection.');
+        }
+
+        await updateProjectCategories(
+            projectId,
+            categoryIds.map(Number)
+        );
+
+        req.flash('success', 'Project categories updated successfully.');
         res.redirect(`/project/${projectId}`);
 
     } catch (error) {
-        console.error('Error updating project:', error);
+        console.error('Error updating project categories:', error);
         res.status(500).send('Something went wrong.');
     }
 };
@@ -110,6 +237,10 @@ const processEditProjectForm = async (req, res) => {
 export {
     showProjectsPage,
     showProjectDetailsPage,
+    showNewProjectForm,
+    processNewProjectForm,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    showAssignCategoriesForm,
+    processAssignCategoriesForm
 };

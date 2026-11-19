@@ -1,0 +1,92 @@
+
+<%- include("header") %>
+
+<section class="page-content">
+
+    <h2>Create New Service Project</h2>
+
+    <% if (errors && errors.length > 0) { %>
+        <ul class="errors">
+            <% errors.forEach(error => { %>
+                <li><%= error %></li>
+            <% }) %>
+        </ul>
+    <% } %>
+
+    <form action="/new-project" method="POST">
+
+        <div>
+            <label for="title">Project Title:</label>
+            <input
+    type="text"
+    id="title"
+    name="title"
+    value="<%= project.title %>"
+    minlength="3"
+    maxlength="100"
+    required
+>
+        </div>
+
+        <div>
+            <label for="description">Description:</label>
+            <textarea
+    id="description"
+    name="description"
+    minlength="3"
+    maxlength="1000"
+    required
+><%= project.description %></textarea>
+        </div>
+
+        <div>
+            <label for="date">Date:</label>
+            <input
+                type="date"
+                id="date"
+                name="date"
+                value="<%= project.date || '' %>"
+                required
+            >
+        </div>
+
+        <div>
+            <label for="location">Location:</label>
+           <input
+    type="text"
+    id="location"
+    name="location"
+    value="<%= project.location %>"
+    minlength="3"
+    maxlength="100"
+    required
+>
+        </div>
+
+        <div>
+            <label for="organizationId">Organization:</label>
+
+            <select id="organizationId" name="organizationId" required>
+                <option value="">Select an organization</option>
+
+                <% organizations.forEach(organization => { %>
+                    <option
+                        value="<%= organization.organization_id %>"
+                        <%= organization.organization_id == project.organizationId ? 'selected' : '' %>
+                    >
+                        <%= organization.name %>
+                    </option>
+                <% }) %>
+
+            </select>
+        </div>
+
+        <button type="submit">Create Project</button>
+
+    </form>
+
+    <a href="/projects">Cancel</a>
+
+</section>
+
+<%- include("footer") %>

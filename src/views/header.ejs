@@ -24,3 +24,13 @@
   </header>
 
   <main class="container">
+
+<% if (flash) { %>
+    <% Object.entries(flash).forEach(([type, messages]) => { %>
+        <% messages.forEach(message => { %>
+            <div class="flash-message <%= type %>" role="status">
+                <%= message %>
+            </div>
+        <% }) %>
+    <% }) %>
+<% } %>

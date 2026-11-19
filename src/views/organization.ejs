@@ -1,7 +1,10 @@
+
 <%- include("header") %>
 
 <section class="page-content">
+
     <article class="organization-card">
+
         <div class="organization-info">
 
             <h2><%= organization.name %></h2>
@@ -24,32 +27,58 @@
                 <%= organization.contact_email %>
             </p>
 
+            <a href="/edit-organization/<%= organization.organization_id %>">
+                <button type="button">Edit Organization</button>
+            </a>
+
         </div>
+
     </article>
 
     <section class="organization-projects">
+
         <h2>Projects by <%= organization.name %></h2>
 
         <% if (projects && projects.length > 0) { %>
+
             <div class="project-grid">
+
                 <% projects.forEach(project => { %>
+
                     <article class="organization-card">
+
                         <h3>
                             <a href="/project/<%= project.project_id %>">
                                 <%= project.title %>
                             </a>
                         </h3>
-                        <p><strong>Date:</strong> <%= new Date(project.date).toLocaleDateString('en-US') %></p>
-                        <p><strong>Location:</strong> <%= project.location %></p>
+
+                        <p>
+                            <strong>Date:</strong>
+                            <%= new Date(project.date).toLocaleDateString('en-US') %>
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            <%= project.location %>
+                        </p>
+
                     </article>
+
                 <% }) %>
+
             </div>
+
         <% } else { %>
+
             <p>No projects available for this organization.</p>
+
         <% } %>
+
     </section>
 
     <a href="/organizations">Back to Organizations</a>
+
 </section>
 
 <%- include("footer") %>
