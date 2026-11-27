@@ -32,7 +32,10 @@ import {
     processEditOrganizationForm
 } from './controllers/organizations.js';
 
-import { organizationValidation } from './middleware/organizationValidation.js';
+import {
+    organizationValidation,
+    organizationEditValidation
+} from './middleware/organizationValidation.js';
 
 
 // Projects routes
@@ -56,17 +59,27 @@ router.post('/new-category', categoryValidation, processNewCategoryForm);
 // Edit Category routes
 router.get('/edit-category/:id', showEditCategoryForm);
 router.post('/edit-category/:id', categoryValidation, processEditCategoryForm);
-// Organizations routes
+
+ // Organizations routes
 router.get('/organizations', showOrganizationsPage);
 router.get('/organization/:id', showOrganizationDetailsPage);
 
 // Create Organization routes
 router.get('/new-organization', showNewOrganizationForm);
-router.post('/new-organization', organizationValidation, processNewOrganizationForm);
+router.post(
+    '/new-organization',
+    organizationValidation,
+    processNewOrganizationForm
+);
 
 // Edit Organization routes
 router.get('/edit-organization/:id', showEditOrganizationForm);
-router.post('/edit-organization/:id', organizationValidation, processEditOrganizationForm);
+router.post(
+    '/edit-organization/:id',
+    organizationEditValidation,
+    processEditOrganizationForm
+);
+
 // Assign Categories routes
 router.get(
     '/assign-categories/:id',
