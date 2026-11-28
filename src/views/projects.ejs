@@ -7,11 +7,13 @@
 
     <p>Explore upcoming service projects from our partner organizations.</p>
 
-    <p>
-        <a href="/new-project">
-            <button type="button">Create New Project</button>
-        </a>
-    </p>
+    <% if (user && user.role_name === 'admin') { %>
+        <p>
+            <a href="/new-project">
+                <button type="button">Create New Project</button>
+            </a>
+        </p>
+    <% } %>
 
     <div class="organization-grid">
 

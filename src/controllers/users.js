@@ -1,7 +1,8 @@
 import bcrypt from 'bcrypt';
 import {
   registerUser,
-  authenticateUser
+  authenticateUser,
+  getAllUsers
 } from '../models/users.js';
 
 // Show registration page
@@ -88,6 +89,25 @@ const requireLogin = (req, res, next) => {
 
   next();
 };
+// Middleware factory to require a specific role
+const requireRole = (role) => {
+  return (req, res, next) => {
+    // Check if user is logged in
+    if (!req.session || !req.session.user) {
+      req.flash('error', 'You must be logged in to access this page.');
+      return res.redirect('/login');
+    }
+
+    // Check if user has the required role
+    if (req.session.user.role_name !== role) {
+      req.flash('error', 'You do not have permission to access this page.');
+      return res.redirect('/dashboard');
+    } 
+
+    // User has the required role
+    next();
+  };
+};
 // Show user dashboard
 const showDashboard = (req, res) => {
   const user = req.session.user;
@@ -101,6 +121,21 @@ const showDashboard = (req, res) => {
     email
   });
 };
+// Show all registered users (admin only)
+const showUsers = async (req, res) => {
+  try {
+    const users = await getAllUsers();
+
+    res.render('users', {
+      title: 'Users',
+      users
+    });
+  } catch (error) {
+    console.error('Error retrieving users:', error);
+    req.flash('error', 'Unable to retrieve users.');
+    res.redirect('/dashboard');
+  }
+};
 export {
   showRegister,
   register,
@@ -108,5 +143,7 @@ export {
   login,
   logout,
   requireLogin,
-  showDashboard
+  showDashboard,
+  showUsers,
+  requireRole
 };

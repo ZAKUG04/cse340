@@ -7,9 +7,11 @@
 
     <p>Explore the different categories of our service projects.</p>
 
-    <a href="/new-category">
-        <button type="button">Create New Category</button>
-    </a>
+    <% if (user && user.role_name === 'admin') { %>
+        <a href="/new-category">
+            <button type="button">Create New Category</button>
+        </a>
+    <% } %>
 
     <div class="organization-grid">
 
@@ -21,11 +23,13 @@
                     <%= category.name %>
                 </a>
 
-                <div>
-                    <a href="/edit-category/<%= category.category_id %>">
-                        Edit Category
-                    </a>
-                </div>
+                <% if (user && user.role_name === 'admin') { %>
+                    <div>
+                        <a href="/edit-category/<%= category.category_id %>">
+                            Edit Category
+                        </a>
+                    </div>
+                <% } %>
 
             </div>
 

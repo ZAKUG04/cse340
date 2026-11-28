@@ -7,45 +7,57 @@
 
     <h3><%= project.title %></h3>
 
-    <p>Select the categories that apply to this project.</p>
+    <% if (user && user.role_name === 'admin') { %>
 
-    <form
-        action="/assign-categories/<%= project.project_id %>"
-        method="POST"
-    >
+        <p>Select the categories that apply to this project.</p>
 
-        <% if (categories.length > 0) { %>
+        <form
+            action="/assign-categories/<%= project.project_id %>"
+            method="POST"
+        >
 
-            <% categories.forEach(category => { %>
+            <% if (categories.length > 0) { %>
 
-                <div>
-                    <label>
-                        <input
-                            type="checkbox"
-                            name="category_ids"
-                            value="<%= category.category_id %>"
-                            <%= selectedCategoryIds.includes(category.category_id) ? 'checked' : '' %>
-                        >
+                <% categories.forEach(category => { %>
 
-                        <%= category.name %>
-                    </label>
-                </div>
+                    <div>
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="category_ids"
+                                value="<%= category.category_id %>"
+                                <%= selectedCategoryIds.includes(category.category_id) ? 'checked' : '' %>
+                            >
 
-            <% }) %>
+                            <%= category.name %>
+                        </label>
+                    </div>
 
-        <% } else { %>
+                <% }) %>
 
-            <p>No categories available.</p>
+            <% } else { %>
 
-        <% } %>
+                <p>No categories available.</p>
 
-        <button type="submit">Save Categories</button>
+            <% } %>
 
-    </form>
+            <button type="submit">Save Categories</button>
 
-    <a href="/project/<%= project.project_id %>">
-        Cancel
-    </a>
+        </form>
+
+        <a href="/project/<%= project.project_id %>">
+            Cancel
+        </a>
+
+    <% } else { %>
+
+        <p>You do not have permission to manage project categories.</p>
+
+        <a href="/project/<%= project.project_id %>">
+            Back to Project
+        </a>
+
+    <% } %>
 
 </section>
 

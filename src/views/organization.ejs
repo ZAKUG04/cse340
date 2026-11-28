@@ -27,9 +27,11 @@
                 <%= organization.contact_email %>
             </p>
 
-            <a href="/edit-organization/<%= organization.organization_id %>">
-                <button type="button">Edit Organization</button>
-            </a>
+            <% if (user && user.role_name === 'admin') { %>
+                <a href="/edit-organization/<%= organization.organization_id %>">
+                    <button type="button">Edit Organization</button>
+                </a>
+            <% } %>
 
         </div>
 

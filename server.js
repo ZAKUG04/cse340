@@ -35,6 +35,7 @@ app.use(flash);
 // Make login status available to all EJS views
 app.use((req, res, next) => {
     res.locals.isLoggedIn = !!req.session.user;
+    res.locals.user = req.session.user || null;
     next();
 });
 // Routes

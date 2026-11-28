@@ -1,3 +1,4 @@
+
 <%- include("header") %>
 
 <section class="page-content">
@@ -63,12 +64,19 @@
         <% } %>
 
     </section>
+
+    <% if (user && user.role_name === 'admin') { %>
+
         <a href="/edit-project/<%= project.project_id %>">
             Edit Project
         </a>
+
         <a href="/assign-categories/<%= project.project_id %>">
-    Manage Project Categories
-</a>
+            Manage Project Categories
+        </a>
+
+    <% } %>
+
     <a href="/projects">Back to Projects</a>
 
 </section>

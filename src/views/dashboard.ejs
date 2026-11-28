@@ -6,6 +6,14 @@
   <p>Welcome, <%= name %>!</p>
   <p><strong>Name:</strong> <%= name %></p>
   <p><strong>Email:</strong> <%= email %></p>
+
+  <% if (user && user.role_name === 'admin') { %>
+    <hr>
+    <h3>Administration</h3>
+    <p>
+      <a href="/users">Manage Users</a>
+    </p>
+  <% } %>
 </section>
 
 <%- include("footer") %>
