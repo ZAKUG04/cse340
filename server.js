@@ -5,7 +5,7 @@ import session from 'express-session';
 import flash from './src/middleware/flash.js';
 import { testConnection } from './src/models/db.js';
 import router from './src/routes.js';
-
+import userRoutes from './src/routes/users.js';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -18,9 +18,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 // EJS configuration
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src', 'views'));
+
 // Middleware to parse form data
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
 // Session configuration
 app.use(session({
     secret: process.env.SESSION_SECRET || 'cse340-development-secret',
@@ -30,11 +32,17 @@ app.use(session({
 
 // Flash messages
 app.use(flash);
+// Make login status available to all EJS views
+app.use((req, res, next) => {
+    res.locals.isLoggedIn = !!req.session.user;
+    next();
+});
 // Routes
 app.get('/', (req, res) => {
     res.render('home', { title: 'Home' });
 });
 
+app.use(userRoutes);
 app.use(router);
 
 // Start server
