@@ -1,5 +1,8 @@
 import express from 'express';
-
+import {
+  requireLogin,
+  showDashboard
+} from './controllers/users.js';
 import {
     showProjectsPage,
     showProjectDetailsPage,
@@ -37,7 +40,8 @@ import {
     organizationEditValidation
 } from './middleware/organizationValidation.js';
 
-
+// Protected dashboard route
+router.get('/dashboard', requireLogin, showDashboard);
 // Projects routes
 router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);

@@ -79,11 +79,34 @@ const logout = async (req, res) => {
     res.redirect('/');
   });
 };
+// Middleware to protect routes that require login
+const requireLogin = (req, res, next) => {
+  if (!req.session || !req.session.user) {
+    req.flash('error', 'You must be logged in to access that page.');
+    return res.redirect('/login');
+  }
 
+  next();
+};
+// Show user dashboard
+const showDashboard = (req, res) => {
+  const user = req.session.user;
+
+  const name = `${user.user_firstname} ${user.user_lastname}`;
+  const email = user.user_email;
+
+  res.render('dashboard', {
+    title: 'Dashboard',
+    name,
+    email
+  });
+};
 export {
   showRegister,
   register,
   showLogin,
   login,
-  logout
+  logout,
+  requireLogin,
+  showDashboard
 };

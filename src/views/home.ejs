@@ -1,9 +1,12 @@
-
 <%- include("header") %>
 
 <section class="page-content">
   <h2>Welcome to CSE 340</h2>
   <p>This is the home page.</p>
+
+  <% if (isLoggedIn) { %>
+    <p><a href="/dashboard">My Dashboard</a></p>
+  <% } %>
 </section>
 
 <%- include("footer") %>
