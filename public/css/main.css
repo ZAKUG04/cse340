@@ -24,7 +24,18 @@ body {
 img {
     max-width: 100%;
 }
+.home-image {
+  display: block;
+  width: 100%;
+  max-height: 350px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+}
 
+.home-intro {
+  padding: 24px 0;
+}
 /* =========================================
    HEADER
 ========================================= */
