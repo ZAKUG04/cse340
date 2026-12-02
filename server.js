@@ -32,12 +32,15 @@ app.use(session({
 
 // Flash messages
 app.use(flash);
-// Make login status available to all EJS views
+
+ // Make login status and current year available to all EJS views
 app.use((req, res, next) => {
     res.locals.isLoggedIn = !!req.session.user;
     res.locals.user = req.session.user || null;
+    res.locals.currentYear = new Date().getFullYear();
     next();
 });
+
 // Routes
 app.get('/', (req, res) => {
     res.render('home', { title: 'Home' });

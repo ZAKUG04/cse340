@@ -1,12 +1,24 @@
 <%- include("header") %>
 
 <section class="page-content">
-  <h2>Welcome to CSE 340</h2>
-  <p>This is the home page.</p>
 
-  <% if (isLoggedIn) { %>
-    <p><a href="/dashboard">My Dashboard</a></p>
-  <% } %>
+  <img
+    src="/images/home-image.jpg"
+    alt="Web development workspace"
+    class="home-image"
+  >
+
+  <div class="home-intro">
+    <h2>Welcome to CSE 340</h2>
+    <p>
+      A platform to explore organizations, projects, and categories.
+    </p>
+
+    <% if (isLoggedIn) { %>
+      <p><a href="/dashboard">My Dashboard</a></p>
+    <% } %>
+  </div>
+
 </section>
 
 <%- include("footer") %>
