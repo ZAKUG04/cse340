@@ -14,7 +14,11 @@ import {
     getAllCategories,
     updateProjectCategories
 } from '../models/categories.js';
-
+import {
+    addVolunteer,
+    removeVolunteer,
+    isUserVolunteering
+} from '../models/volunteers.js';
 // Display all service projects
 const showProjectsPage = async (req, res) => {
     try {
@@ -42,17 +46,26 @@ const showProjectDetailsPage = async (req, res) => {
 
         const categories = await getCategoriesByProjectId(projectId);
 
+        let isVolunteer = false;
+
+        if (req.session.user) {
+            isVolunteer = await isUserVolunteering(
+                projectId,
+                req.session.user.user_id
+            );
+        }
+
         res.render('project', {
             title: project.title,
             project,
-            categories
+            categories,
+            isVolunteer
         });
     } catch (error) {
         console.error('Error getting project details:', error);
         res.status(500).send('Something went wrong.');
     }
 };
-
 // Display the form to create a project
 const showNewProjectForm = async (req, res) => {
     try {
@@ -233,7 +246,37 @@ const processAssignCategoriesForm = async (req, res) => {
         res.status(500).send('Something went wrong.');
     }
 };
+// Process volunteer registration
+const processVolunteer = async (req, res) => {
+    try {
+        const projectId = req.params.id;
+        const userId = req.session.user.user_id;
 
+        await addVolunteer(projectId, userId);
+
+        req.flash('success', 'You are now volunteering for this project.');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error('Error registering volunteer:', error);
+        res.status(500).send('Something went wrong.');
+    }
+};
+
+// Process volunteer removal
+const processRemoveVolunteer = async (req, res) => {
+    try {
+        const projectId = req.params.id;
+        const userId = req.session.user.user_id;
+
+        await removeVolunteer(projectId, userId);
+
+        req.flash('success', 'Your volunteer registration was removed.');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        console.error('Error removing volunteer:', error);
+        res.status(500).send('Something went wrong.');
+    }
+};
 export {
     showProjectsPage,
     showProjectDetailsPage,
@@ -242,5 +285,7 @@ export {
     showEditProjectForm,
     processEditProjectForm,
     showAssignCategoriesForm,
-    processAssignCategoriesForm
+    processAssignCategoriesForm,
+    processVolunteer,
+    processRemoveVolunteer
 };

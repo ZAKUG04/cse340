@@ -13,7 +13,9 @@ import {
     showEditProjectForm,
     processEditProjectForm,
     showAssignCategoriesForm,
-    processAssignCategoriesForm
+    processAssignCategoriesForm,
+    processVolunteer,
+    processRemoveVolunteer
 } from './controllers/projects.js';
 
 import { projectValidation } from './middleware/projectValidation.js';
@@ -48,7 +50,18 @@ router.get('/users', requireRole('admin'), showUsers);
 // Projects routes
 router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);
+// Volunteer routes (authenticated users only)
+router.post(
+    '/project/:id/volunteer',
+    requireLogin,
+    processVolunteer
+);
 
+router.post(
+    '/project/:id/unvolunteer',
+    requireLogin,
+    processRemoveVolunteer
+);
 // Create Project routes
 router.get(
     '/new-project',
