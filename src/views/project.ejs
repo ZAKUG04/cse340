@@ -65,6 +65,58 @@
 
     </section>
 
+        <!-- Project Volunteer Registration -->
+    <section class="project-volunteer">
+
+        <h2>Volunteer for This Project</h2>
+
+        <% if (user) { %>
+
+            <% if (isVolunteer) { %>
+
+                <p>
+                    You are currently registered as a volunteer
+                    for this project.
+                </p>
+
+                <form
+                    action="/project/<%= project.project_id %>/unvolunteer"
+                    method="POST"
+                >
+                    <button type="submit">
+                        Remove My Volunteer Registration
+                    </button>
+                </form>
+
+            <% } else { %>
+
+                <p>
+                    Interested in helping with this project?
+                </p>
+
+                <form
+                    action="/project/<%= project.project_id %>/volunteer"
+                    method="POST"
+                >
+                    <button type="submit">
+                        Volunteer for This Project
+                    </button>
+                </form>
+
+            <% } %>
+
+        <% } else { %>
+
+            <p>
+                Please <a href="/login">log in</a> to volunteer
+                for this project.
+            </p>
+
+        <% } %>
+
+    </section>
+
+    <!-- Admin Project Management -->
     <% if (user && user.role_name === 'admin') { %>
 
         <a href="/edit-project/<%= project.project_id %>">
@@ -76,7 +128,6 @@
         </a>
 
     <% } %>
-
     <a href="/projects">Back to Projects</a>
 
 </section>

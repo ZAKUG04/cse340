@@ -40,7 +40,27 @@ CREATE TABLE project_category (
     FOREIGN KEY (category_id)
         REFERENCES category(category_id)
 );
+-- =========================================
+-- 5. PROJECT VOLUNTEERS TABLE
+-- =========================================
 
+CREATE TABLE project_volunteer (
+    project_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    volunteer_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (project_id, user_id),
+
+    CONSTRAINT fk_volunteer_project
+        FOREIGN KEY (project_id)
+        REFERENCES project(project_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_volunteer_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
 -- =========================================
 -- INSERT ORGANIZATIONS
 -- =========================================

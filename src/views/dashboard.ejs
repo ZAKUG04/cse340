@@ -6,7 +6,66 @@
   <p>Welcome, <%= name %>!</p>
   <p><strong>Name:</strong> <%= name %></p>
   <p><strong>Email:</strong> <%= email %></p>
+    <!-- Volunteered Projects -->
+  <section class="dashboard-volunteers">
 
+    <h3>My Volunteer Projects</h3>
+
+    <% if (volunteeredProjects && volunteeredProjects.length > 0) { %>
+
+      <% volunteeredProjects.forEach(project => { %>
+
+        <article class="organization-card">
+
+          <div class="organization-info">
+
+            <h4>
+              <a href="/project/<%= project.project_id %>">
+                <%= project.title %>
+              </a>
+            </h4>
+
+            <p>
+              <strong>Organization:</strong>
+              <%= project.organization_name %>
+            </p>
+
+            <p>
+              <strong>Date:</strong>
+              <%= new Date(project.date).toLocaleDateString('en-US') %>
+            </p>
+
+            <p>
+              <strong>Location:</strong>
+              <%= project.location %>
+            </p>
+
+            <form
+              action="/project/<%= project.project_id %>/unvolunteer"
+              method="POST"
+            >
+              <button type="submit">
+                Remove My Registration
+              </button>
+            </form>
+
+          </div>
+
+        </article>
+
+      <% }) %>
+
+    <% } else { %>
+
+      <p>
+        You have not registered as a volunteer for any projects yet.
+      </p>
+
+      <a href="/projects">Explore Service Projects</a>
+
+    <% } %>
+
+  </section>
   <% if (user && user.role_name === 'admin') { %>
     <hr>
     <h3>Administration</h3>
