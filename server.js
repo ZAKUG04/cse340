@@ -17,6 +17,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // EJS configuration
 app.set('view engine', 'ejs');
+
 app.set('views', path.join(__dirname, 'src', 'views'));
 
 // Middleware to parse form data
@@ -33,11 +34,14 @@ app.use(session({
 // Flash messages
 app.use(flash);
 
- // Make login status and current year available to all EJS views
+// Make login status and current year available to all EJS views
 app.use((req, res, next) => {
     res.locals.isLoggedIn = !!req.session.user;
     res.locals.user = req.session.user || null;
+
+    // Dynamically generate the current year on the server
     res.locals.currentYear = new Date().getFullYear();
+
     next();
 });
 
